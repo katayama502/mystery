@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>体育館からの大脱出！ クリエット謎解きアドベンチャー</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a12;
+    --surface: #12121f;
+    --border: #2a2a45;
+    --accent: #00e5ff;
+    --accent2: #ff4d8d;
+    --gold: #ffd700;
+    --text: #e8e8f0;
+    --muted: #6666aa;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* 背景グリッド */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  /* 背景の光 */
+  .bg-glow {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    opacity: 0.15;
+  }
+  .bg-glow-1 { width: 500px; height: 500px; background: var(--accent); top: -100px; left: -100px; }
+  .bg-glow-2 { width: 400px; height: 400px; background: var(--accent2); bottom: -100px; right: -100px; }
+
+  /* スキャンライン */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+  }
+
+  .main-container {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 680px;
+    padding: 40px 24px;
+    text-align: center;
+  }
+
+  /* タイトル */
+  .event-badge {
+    display: inline-block;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    padding: 4px 16px;
+    margin-bottom: 20px;
+    font-family: 'Zen Dots', monospace;
+    animation: pulse-border 2s ease-in-out infinite;
+  }
+  @keyframes pulse-border {
+    0%, 100% { box-shadow: 0 0 6px rgba(0,229,255,0.3); }
+    50% { box-shadow: 0 0 18px rgba(0,229,255,0.6); }
+  }
+
+  .main-title {
+    font-family: 'Zen Dots', monospace;
+    font-size: clamp(22px, 5vw, 36px);
+    color: var(--text);
+    line-height: 1.3;
+    margin-bottom: 8px;
+    text-shadow: 0 0 30px rgba(0,229,255,0.4);
+  }
+
+  .sub-title {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 48px;
+    letter-spacing: 0.05em;
+  }
+
+  /* 入力エリア */
+  .input-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px 32px;
+    margin-bottom: 20px;
+    position: relative;
+    transition: border-color 0.3s;
+  }
+  .input-section:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 30px rgba(0,229,255,0.1);
+  }
+
+  .input-label {
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    font-family: 'Zen Dots', monospace;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .keyword-input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 28px;
+    font-family: 'Zen Dots', monospace;
+    text-align: center;
+    padding: 20px 16px;
+    letter-spacing: 0.3em;
+    outline: none;
+    transition: all 0.3s;
+    caret-color: var(--accent);
+  }
+  .keyword-input:focus {
+    border-color: var(--accent);
+    background: rgba(0,229,255,0.04);
+    box-shadow: inset 0 0 20px rgba(0,229,255,0.05);
+  }
+  .keyword-input::placeholder {
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 0.1em;
+  }
+
+  .char-count {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-family: 'Zen Dots', monospace;
+  }
+
+  /* ボタン */
+  .submit-btn {
+    width: 100%;
+    padding: 18px;
+    background: transparent;
+    border: 2px solid var(--accent);
+    border-radius: 10px;
+    color: var(--accent);
+    font-size: 16px;
+    font-family: 'Zen Dots', monospace;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    margin-top: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  .submit-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+    z-index: 0;
+  }
+  .submit-btn:hover::before { transform: translateX(0); }
+  .submit-btn:hover { color: var(--bg); }
+  .submit-btn span { position: relative; z-index: 1; }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .submit-btn:disabled::before { display: none; }
+
+  /* ヒントテキスト */
+  .hint-text {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 12px;
+    line-height: 1.8;
+  }
+
+  /* ===== 正解画面 ===== */
+  #success-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 1000;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 24px;
+  }
+  #success-screen.show { display: flex; }
+
+  .success-burst {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .particle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    animation: burst 1.5s ease-out forwards;
+  }
+  @keyframes burst {
+    0% { transform: translate(0,0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+  }
+
+  .success-icon {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 3px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    margin: 0 auto 28px;
+    animation: success-pop 0.6s cubic-bezier(0.175,0.885,0.32,1.275) forwards;
+    box-shadow: 0 0 40px rgba(255,215,0,0.4);
+  }
+  @keyframes success-pop {
+    0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .success-title {
+    font-family: 'Zen Dots', monospace;
+    font-size: clamp(28px, 6vw, 48px);
+    color: var(--gold);
+    margin-bottom: 12px;
+    animation: slide-up 0.6s 0.3s ease-out both;
+    text-shadow: 0 0 40px rgba(255,215,0,0.6);
+  }
+
+  .success-sub {
+    font-size: 18px;
+    color: var(--text);
+    margin-bottom: 8px;
+    animation: slide-up 0.6s 0.4s ease-out both;
+  }
+
+  .success-keyword {
+    font-family: 'Zen Dots', monospace;
+    font-size: 14px;
+    color: var(--accent);
+    letter-spacing: 0.3em;
+    margin-bottom: 32px;
+    animation: slide-up 0.6s 0.5s ease-out both;
+    padding: 10px 24px;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    display: inline-block;
+  }
+
+  .success-message {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.9;
+    max-width: 480px;
+    animation: slide-up 0.6s 0.6s ease-out both;
+    margin-bottom: 36px;
+  }
+
+  /* タイムバー（プログラミング風） */
+  .code-block {
+    background: rgba(0,229,255,0.06);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 8px;
+    padding: 16px 24px;
+    font-family: 'Zen Dots', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 32px;
+    animation: slide-up 0.6s 0.7s ease-out both;
+    text-align: left;
+    max-width: 400px;
+  }
+  .code-line { margin: 2px 0; }
+  .code-green { color: #4ade80; }
+  .code-yellow { color: var(--gold); }
+
+  .reset-btn-success {
+    padding: 14px 40px;
+    background: transparent;
+    border: 1px solid var(--muted);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    transition: all 0.3s;
+    animation: slide-up 0.6s 0.8s ease-out both;
+  }
+  .reset-btn-success:hover { border-color: var(--text); color: var(--text); }
+
+  /* ===== 失敗画面 ===== */
+  #fail-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #0d0000;
+    z-index: 1000;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 24px;
+  }
+  #fail-screen.show { display: flex; }
+
+  .fail-glitch {
+    animation: glitch 0.3s ease-in-out infinite alternate;
+  }
+  @keyframes glitch {
+    0% { text-shadow: -2px 0 var(--accent2), 2px 0 var(--accent); clip-path: inset(0 0 95% 0); }
+    20% { clip-path: inset(60% 0 10% 0); }
+    40% { clip-path: inset(30% 0 50% 0); }
+    60% { text-shadow: 2px 0 var(--accent2), -2px 0 var(--accent); clip-path: inset(80% 0 5% 0); }
+    80% { clip-path: inset(10% 0 70% 0); }
+    100% { text-shadow: -1px 0 var(--accent2); clip-path: inset(50% 0 25% 0); }
+  }
+
+  .fail-icon {
+    font-size: 64px;
+    margin-bottom: 24px;
+    animation: shake 0.6s ease-in-out;
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    15% { transform: translateX(-12px) rotate(-5deg); }
+    30% { transform: translateX(12px) rotate(5deg); }
+    45% { transform: translateX(-8px); }
+    60% { transform: translateX(8px); }
+    75% { transform: translateX(-4px); }
+  }
+
+  .fail-title {
+    font-family: 'Zen Dots', monospace;
+    font-size: clamp(26px, 5vw, 40px);
+    color: var(--accent2);
+    margin-bottom: 12px;
+    text-shadow: 0 0 30px rgba(255,77,141,0.5);
+    animation: slide-up 0.4s 0.2s ease-out both;
+  }
+
+  .fail-sub {
+    font-size: 16px;
+    color: var(--text);
+    margin-bottom: 8px;
+    animation: slide-up 0.4s 0.3s ease-out both;
+  }
+
+  .fail-entered {
+    font-family: 'Zen Dots', monospace;
+    font-size: 13px;
+    color: var(--accent2);
+    letter-spacing: 0.3em;
+    padding: 10px 24px;
+    border: 1px solid var(--accent2);
+    border-radius: 6px;
+    display: inline-block;
+    margin-bottom: 24px;
+    animation: slide-up 0.4s 0.4s ease-out both;
+  }
+
+  .fail-message {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 2;
+    max-width: 420px;
+    margin-bottom: 32px;
+    animation: slide-up 0.4s 0.5s ease-out both;
+  }
+
+  .fail-attempt {
+    font-family: 'Zen Dots', monospace;
+    font-size: 12px;
+    color: var(--accent2);
+    margin-bottom: 28px;
+    animation: slide-up 0.4s 0.55s ease-out both;
+    opacity: 0.8;
+  }
+
+  .retry-btn {
+    padding: 16px 48px;
+    background: transparent;
+    border: 2px solid var(--accent2);
+    border-radius: 10px;
+    color: var(--accent2);
+    font-size: 15px;
+    font-family: 'Zen Dots', monospace;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: all 0.3s;
+    animation: slide-up 0.4s 0.6s ease-out both;
+    position: relative;
+    overflow: hidden;
+  }
+  .retry-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent2);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+  }
+  .retry-btn:hover::before { transform: translateX(0); }
+  .retry-btn:hover { color: #fff; }
+  .retry-btn span { position: relative; z-index: 1; }
+
+  /* 共通アニメ */
+  @keyframes slide-up {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  /* 赤フラッシュ */
+  .red-flash {
+    position: fixed;
+    inset: 0;
+    background: rgba(255,0,0,0.15);
+    pointer-events: none;
+    z-index: 999;
+    animation: flash-out 0.4s ease-out forwards;
+    display: none;
+  }
+  .red-flash.active { display: block; }
+  @keyframes flash-out {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* 試行回数バッジ */
+  .attempts-display {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    font-family: 'Zen Dots', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    z-index: 20;
+    letter-spacing: 0.1em;
+  }
+  .attempts-display span { color: var(--accent2); font-weight: bold; }
+
+  /* スタッフ用リセットボタン（隠し） */
+  .staff-reset {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    z-index: 200;
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: all 0.2s;
+  }
+  .staff-reset:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+
+  /* シェイク */
+  .shake { animation: input-shake 0.4s ease-out; }
+  @keyframes input-shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-10px); }
+    40% { transform: translateX(10px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+<div class="red-flash" id="red-flash"></div>
+
+<div class="attempts-display" id="attempts-display">ATTEMPT: <span id="attempt-num">0</span></div>
+
+<!-- ===== メイン入力画面 ===== -->
+<div class="main-container" id="main-screen">
+
+  <div class="event-badge">CREATTE MYSTERY ADVENTURE</div>
+
+  <h1 class="main-title">体育館からの大脱出！</h1>
+  <p class="sub-title">謎解きで手に入れたキーワードを入力せよ</p>
+
+  <div class="input-section" id="input-section">
+    <span class="input-label">-- FINAL KEYWORD --</span>
+
+    <input
+      type="text"
+      class="keyword-input"
+      id="keyword-input"
+      placeholder="キーワードを入力..."
+      maxlength="20"
+      autocomplete="off"
+      autocorrect="off"
+      spellcheck="false"
+    >
+    <div class="char-count" id="char-count">0 / 20</div>
+
+    <button class="submit-btn" id="submit-btn" onclick="checkAnswer()">
+      <span>▶ 脱出を試みる</span>
+    </button>
+  </div>
+
+  <p class="hint-text">
+    各チェックポイントで集めた答えを<br>
+    つなげると最終キーワードが完成する
+  </p>
+
+</div>
+
+<!-- ===== 正解画面 ===== -->
+<div id="success-screen">
+  <div class="success-burst" id="burst-container"></div>
+
+  <div class="success-icon" id="success-icon">🏆</div>
+
+  <h2 class="success-title">ESCAPE SUCCESS!</h2>
+  <p class="success-sub">🎉 おめでとうございます！見事脱出成功！</p>
+  <div class="success-keyword" id="success-keyword-display">KEYWORD: ----</div>
+
+  <p class="success-message">
+    すべての謎を解き明かし、<br>
+    体育館からの脱出に成功しました！<br><br>
+    クリエットのスタッフに画面を見せて<br>
+    <strong style="color: var(--gold);">景品をゲットしよう！</strong>
+  </p>
+
+  <div class="code-block">
+    <div class="code-line code-green">// Mission Complete</div>
+    <div class="code-line">status = <span class="code-yellow">"ESCAPED"</span>;</div>
+    <div class="code-line">reward = <span class="code-yellow">"GET PRIZE"</span>;</div>
+    <div class="code-line code-green">// スタッフに画面を見せよう！</div>
+  </div>
+
+  <button class="reset-btn-success" onclick="resetAll()">↻ 次の挑戦者へ（スタッフ用）</button>
+</div>
+
+<!-- ===== 失敗画面 ===== -->
+<div id="fail-screen">
+  <div class="fail-icon">💀</div>
+
+  <h2 class="fail-title">ESCAPE FAILED...</h2>
+  <p class="fail-sub">脱出失敗。キーワードが違います。</p>
+  <div class="fail-entered" id="fail-entered-display">入力: ----</div>
+
+  <p class="fail-message">
+    謎を見直して、もう一度挑戦しよう。<br>
+    ヒントが必要な場合はスタッフへ。
+  </p>
+
+  <div class="fail-attempt" id="fail-attempt-text">残り挑戦回数: --</div>
+
+  <button class="retry-btn" onclick="goRetry()">
+    <span>↻ もう一度挑戦する</span>
+  </button>
+</div>
+
+<button class="staff-reset" onclick="staffReset()">スタッフ用リセット</button>
+
+<script>
+  // =============================
+  // 設定エリア（正解キーワードをここに入力）
+  // =============================
+  const CORRECT_KEYWORD = "だいぼうけん"; // ← ここを正解キーワードに変更してください
+  const MAX_ATTEMPTS = 3;               // ← 最大試行回数
+
+  // =============================
+  let attempts = 0;
+  let solved = false;
+
+  const input = document.getElementById('keyword-input');
+  const charCount = document.getElementById('char-count');
+  const attemptNum = document.getElementById('attempt-num');
+
+  input.addEventListener('input', () => {
+    const len = input.value.length;
+    charCount.textContent = `${len} / 20`;
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') checkAnswer();
+  });
+
+  function normalize(str) {
+    return str
+      .trim()
+      .toLowerCase()
+      .replace(/[Ａ-Ｚａ-ｚ０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+      .replace(/\s+/g, '');
+  }
+
+  function checkAnswer() {
+    if (solved) return;
+    const val = input.value;
+    if (!val.trim()) return;
+
+    attempts++;
+    attemptNum.textContent = attempts;
+
+    const userAnswer = normalize(val);
+    const correct = normalize(CORRECT_KEYWORD);
+
+    if (userAnswer === correct) {
+      showSuccess(val);
+    } else {
+      showFail(val);
+    }
+  }
+
+  function showSuccess(keyword) {
+    solved = true;
+    // パーティクル生成
+    const container = document.getElementById('burst-container');
+    const colors = ['#ffd700','#00e5ff','#ff4d8d','#4ade80','#ffffff','#ff9d00'];
+    for (let i = 0; i < 80; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const angle = Math.random() * 360;
+      const dist = 200 + Math.random() * 400;
+      const tx = Math.cos(angle * Math.PI / 180) * dist;
+      const ty = Math.sin(angle * Math.PI / 180) * dist - 100;
+      p.style.cssText = `
+        left: 50%; top: 50%;
+        background: ${colors[Math.floor(Math.random() * colors.length)]};
+        width: ${4 + Math.random() * 8}px;
+        height: ${4 + Math.random() * 8}px;
+        --tx: ${tx}px; --ty: ${ty}px;
+        animation-delay: ${Math.random() * 0.3}s;
+        animation-duration: ${1 + Math.random() * 0.8}s;
+      `;
+      container.appendChild(p);
+    }
+
+    document.getElementById('success-keyword-display').textContent = `KEYWORD: ${keyword.toUpperCase()}`;
+    document.getElementById('success-screen').classList.add('show');
+  }
+
+  function showFail(keyword) {
+    // 赤フラッシュ
+    const flash = document.getElementById('red-flash');
+    flash.classList.add('active');
+    setTimeout(() => flash.classList.remove('active'), 400);
+
+    // 入力シェイク
+    const section = document.getElementById('input-section');
+    section.classList.add('shake');
+    setTimeout(() => section.classList.remove('shake'), 400);
+
+    const remaining = MAX_ATTEMPTS - attempts;
+    document.getElementById('fail-entered-display').textContent = `入力: 「${keyword}」`;
+    document.getElementById('fail-attempt-text').textContent =
+      remaining > 0
+        ? `残り挑戦回数: ${remaining} 回`
+        : `挑戦回数の上限に達しました。スタッフを呼んでください。`;
+
+    document.getElementById('fail-screen').classList.add('show');
+  }
+
+  function goRetry() {
+    document.getElementById('fail-screen').classList.remove('show');
+    input.value = '';
+    charCount.textContent = '0 / 20';
+    input.focus();
+
+    if (attempts >= MAX_ATTEMPTS) {
+      document.getElementById('submit-btn').disabled = true;
+      document.getElementById('submit-btn').querySelector('span').textContent = '上限到達 — スタッフへ';
+    }
+  }
+
+  function resetAll() {
+    solved = false;
+    attempts = 0;
+    attemptNum.textContent = '0';
+    input.value = '';
+    charCount.textContent = '0 / 20';
+    document.getElementById('success-screen').classList.remove('show');
+    document.getElementById('fail-screen').classList.remove('show');
+    document.getElementById('submit-btn').disabled = false;
+    document.getElementById('submit-btn').querySelector('span').textContent = '▶ 脱出を試みる';
+    document.getElementById('burst-container').innerHTML = '';
+    input.focus();
+  }
+
+  function staffReset() {
+    if (confirm('スタッフ用リセット：次の挑戦者のために画面をリセットします')) {
+      resetAll();
+    }
+  }
+
+  // フォーカス
+  window.addEventListener('load', () => { input.focus(); });
+</script>
+</body>
+</html>
